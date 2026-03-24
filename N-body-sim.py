@@ -38,9 +38,25 @@ class Body:
 
 # function that applies acceleration onto body ( creating new velocity and new position)
 def velocity_comp(body, grav_Force: int):
-    print("function was successful")
+    dt = 0.01
+    mass = body.mass
+    current_velocity = np.array(body.velocity)
+    acceleration = grav_Force/body.mass
+    velocity_new = current_velocity + (acceleration*dt)
+
+    position_comp(body, velocity_new, dt)
+    
     pass
 
+def position_comp(body, velocity, dt):
+    
+    current_pos = body.position
+    velocity = velocity
+
+    body.position = body.position + (velocity*dt)
+
+    print(f"the {body.name}'s position is now {body.position}")
+    pass
 
 # Force Computation: Compute acceleration of each body and then return
 def force_comp():
@@ -51,16 +67,15 @@ def force_comp():
             body2 = bodies[j]
             m1 = body1.mass
             m2 = body2.mass
-            grav_const = 6.67e-11
+            G = 6.67e-11
             m1_pos = np.array(body1.position)
             m2_pos = np.array(body2.position)
-            r = m1_pos-m2_pos
-            r_ar = r
-            r = abs(r)
-            rhat = r_ar/r
-            calc = (m1*m2/r)*grav_const*rhat
-            velocity_comp(body2,calc)
-            velocity_comp(body1, -calc)
+            r = m2_pos - m1_pos # calculating radius
+            r_mag = np.linalg.norm(r) # turning the array into a scalar quanitity
+            rhat = r/r_mag
+            calc = (G*m1*m2/r_mag**2)*rhat
+            velocity_comp(body2,-calc)
+            velocity_comp(body1, calc)
 
 
     # # F = G[m1xm2/r^2]rhat
@@ -82,12 +97,9 @@ def force_comp():
     # body1.acceleration(body1, calc1)
     # body2.acceleration(body2, calc2)
 
-def position_comp():
-    pass
-
-earth = Body("Earth", 20, [1.0,0.0], [0.0, 29.78e3])
-hehe = Body("haha", 20, [1.0,0.0], [0.0, 29.78e3])
-bodies = [earth, hehe]
+earth = Body("Earth", 5.972e24, [0.0,1.5e11], [0.0, 1.07e8])
+Sun = Body("Sun", 1.9891e30, [0.0,0.0], [0.0, 0])
+bodies = [earth, Sun]
 
 force_comp()
 # loop that runs functions

@@ -21,8 +21,8 @@
 # numpy for doing vector math and creating arrays
 # matplotlib for graphing out orbit
 import numpy as np
-
-
+import matplotlib.pyplot as plt
+from matplotlib.animation import FuncAnimation
 
 # The body class handles the states of each body in our system. Body class only holds state and a method to manipulate movement of objects locally
 class Body:
@@ -32,35 +32,36 @@ class Body:
         self.mass = mass
         self.position = position
         self.velocity = velocity
-        self.force = 0
+        self.force = np.zeros(2)
+        self.history = [self.position.copy()]
         pass
 
 
 
 # function that applies acceleration onto body ( creating new velocity and new position)
-def velocity_comp():
-
+def velocity_comp(dt):
     for body in bodies:
-        mass = body.mass
-        dt = 0.01
         mass = body.mass
         current_velocity = np.array(body.velocity)
         acceleration = body.force/mass
         velocity_new = current_velocity + (acceleration * dt)
-
-        position_comp(body, velocity_new, dt)
+        body.velocity = velocity_new
+        # position_comp(body, velocity_new, dt)
     
     pass
 
-def position_comp(body, velocity, dt):
-    velocity = velocity
+def position_comp(dt):
 
-    body.position = body.position + (velocity*dt)
+    # body.position = body.position + (velocity*dt)
+    # body.force = np.zeros(2)
+    # body.history.append(body.position.copy())
 
-    print(f"the {body.name}'s position is now {body.position}")
-    body.force = 0
-    print(body.force)
-    pass
+
+    for body in bodies:
+        body.position = body.position + (body.velocity*dt)
+        body.force = np.zeros(2)
+        body.history.append(body.position.copy())
+        pass
 
 # Force Computation: Compute acceleration of each body and then return
 def force_comp():
@@ -81,49 +82,41 @@ def force_comp():
             body1.force = body1.force + calc
             body2.force = body2.force - calc
 
-            print(f"{body1.name}'s gravitational force on it is: {body1.force}")
-            print(f"{body2.name} is gravitationally attracted by thsi force: {body2.force}")
-    # # F = G[m1xm2/r^2]rhat
-    # m1 = body1.mass
-    # m2 = body2.mass
-    # grav_const = 6.67e-11
-    
-    # m1_pos = body1.position
-    # m2_pos = body2.position
-    # r_ar2 = m1_pos - m2_pos
-    # r_ar1 = m2_pos - m1_pos
-    # r = abs(r)
-    # rhat1 = r_ar1/r
-    # rhat2 = r_ar2/r
+def plot_points():
+    plt.figure(1)
+    for body in bodies:
+        history = np.array(body.history)
+        plt.plot(history[:, 0], history[:,1], label = body.name)
 
-    # calc1 = (m1*m2/r)*grav_const*rhat1
-    # calc2 = (m1*m2/r)*grav_const*rhat2
+    plt.scatter(0,0, color = "yellow", label = "Bary Center")
+    plt.legend()
+    plt.xlabel("positions: x-axis (meters)")
+    plt.ylabel("positions: y-axis (meters)")
+    plt.title("Orbital Simulation")
+    plt.axis("equal")
 
-    # body1.acceleration(body1, calc1)
-    # body2.acceleration(body2, calc2)
-
-Earth = Body("Earth", 5.972e24, [0.0,1.5e11], [0.0, 1.07e8])
-Sun = Body("Sun", 1.9891e30, [0.0,0.0], [0.0, 0])
-bodies = [Earth, Sun]
-
-force_comp()
-velocity_comp()
-force_comp()
-velocity_comp()
-force_comp()
-velocity_comp()
-
-# loop that runs functions
-# while True:
-#     force_comp()
-#     velocity_comp()
+    plt.show()
 
 
+Earth = Body("Earth", 5.972e24, [0.0,1.5e11], [29740.31, 0.0])
+Star1 = Body("Star1", 1.9891e30, [-1e11,0.0], [0.0, 25755.87])
+Star2 = Body("Star2", 1.9891e30, [1e11,0.0], [0.0,-25755.87] )
+Asteroid = Body("Asteroid", 1e20, [2.2e11, 0], [0, 24000])
+
+bodies = [Star1, Star2]
 
 
+dt = 10
+steps = int(126760) # @dt = 1000, steps = 31690 = 1 orbit
 
 
-# infinite running loop except if problems
+for step in range(steps):
+    force_comp()
+    velocity_comp(dt)
+    position_comp(dt)
+
+
+plot_points()
 
 
 

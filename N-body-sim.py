@@ -102,6 +102,16 @@ def total_energy():
             PE -= (G*body1.mass*body2.mass/rmag)
     return KE + PE
 
+def plot_experiment(delta_E, time):
+    
+    plt.figure(2)
+    plt.plot(time, delta_E)
+    plt.xlabel("Time (s)")
+    plt.ylabel("Total Energy (J)" )
+    plt.title("Energy Error over time")
+    plt.grid(True)
+    plt.show()
+
 def plot_points():
     plt.figure(1)
     for body in bodies:
@@ -119,14 +129,15 @@ def plot_points():
 
 
 Earth = Body("Earth", 5.972e24, [0.0,1.5e11], [29740.31, 0.0])
+Sun = Body("Sun",1.9891e30, [0,0.0], [0.0, 0.0])
 Star1 = Body("Star1", 1.9891e30, [-1e11,0.0], [0.0, 25755.87])
 Star2 = Body("Star2", 1.9891e30, [1e11,0.0], [0.0,-25755.87] )
 Asteroid = Body("Asteroid", 1e20, [2.2e11, 0], [0, 24000])
 
-bodies = [Star1, Star2]
+bodies = [Earth, Asteroid, Sun]
 
 
-dt = 10
+dt = 1000
 steps = int(126760) # @dt = 1000, steps = 31690 = 1 orbit
 
 energy = []
@@ -144,6 +155,7 @@ E0 = energy[0]
 delta_E = [E-E0 for E in energy]
 print(delta_E)
 plot_points()
+plot_experiment(delta_E, time)
 
 
 

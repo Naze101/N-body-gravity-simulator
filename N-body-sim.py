@@ -81,6 +81,26 @@ def force_comp():
             calc = (G*m1*m2/r_mag**2)*rhat
             body1.force = body1.force + calc
             body2.force = body2.force - calc
+            
+def total_energy():
+    G = 6.67e-11
+    KE = 0
+    PE = 0
+
+    # Kinetic Energy
+
+    for body in bodies:
+
+        vmag = np.linalg.norm(body.velocity)
+        KE += 0.5 * body.mass * vmag**2
+
+    for i in range(len(bodies)):
+        body1 = bodies[i]
+        for j in range(i+1, len(bodies)):
+            body2 = bodies[j]
+            rmag = np.linalg.norm(body2.position - body1.position)
+            PE -= (G*body1.mass*body2.mass/rmag)
+    return KE + PE
 
 def plot_points():
     plt.figure(1)
@@ -109,13 +129,20 @@ bodies = [Star1, Star2]
 dt = 10
 steps = int(126760) # @dt = 1000, steps = 31690 = 1 orbit
 
-
+energy = []
+time = []
 for step in range(steps):
     force_comp()
     velocity_comp(dt)
     position_comp(dt)
 
+    E = total_energy()
+    energy.append(E)
+    time.append(step*dt)
 
+E0 = energy[0]
+delta_E = [E-E0 for E in energy]
+print(delta_E)
 plot_points()
 
 

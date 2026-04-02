@@ -126,8 +126,22 @@ def plot_points():
     plt.axis("equal")
 
     plt.show()
-
-
+def update(frame):
+    
+    for body in bodies:
+        x_pos = [p[0] for p in body.history]
+        y_pos = [p[1] for p in body.history]
+        # --- This is to get x and y values if not using numpy
+        
+        # #Numpy:
+        # x_pos = body.history[:,0]
+        # y_pos = body.history[:, 1]
+        line.set_data(x_pos,y_pos)
+        return line
+def label_bodies():
+    for body in bodies:
+        label = body.name
+        return label
 Earth = Body("Earth", 5.972e24, [0.0,1.5e11], [29740.31, 0.0])
 Sun = Body("Sun",1.9891e30, [0,0.0], [0.0, 0.0])
 Star1 = Body("Star1", 1.9891e30, [-1e11,0.0], [0.0, 25755.87])
@@ -153,9 +167,19 @@ for step in range(steps):
 
 E0 = energy[0]
 delta_E = [E-E0 for E in energy]
-print(delta_E)
 plot_points()
 plot_experiment(delta_E, time)
 
+figure, axes = plt.subplots()
 
+axes.plot()
+axes.set_title("Movement through space")
+axes.set_xlabel("x")
+axes.set_ylabel("y")
+axes.set_xlim(-1e15,1e15)
+axes.set_ylim(-1e15,1e15)
+line, = axes.plot([],[], label = label_bodies())
+axes.legend()
+ani = FuncAnimation(fig=figure, func=update, frames=1000, interval=20, repeat = True)
+plt.show()
 

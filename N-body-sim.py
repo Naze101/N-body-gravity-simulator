@@ -49,7 +49,7 @@ def velocity_comp(dt):
         # position_comp(body, velocity_new, dt)
     
     pass
-
+# Function that computes position and applies to body
 def position_comp(dt):
 
     # body.position = body.position + (velocity*dt)
@@ -81,7 +81,7 @@ def force_comp():
             calc = (G*m1*m2/r_mag**2)*rhat
             body1.force = body1.force + calc
             body2.force = body2.force - calc
-            
+# Calculates total energy in a system to check for energy error in orbits           
 def total_energy():
     G = 6.67e-11
     KE = 0
@@ -102,6 +102,7 @@ def total_energy():
             PE -= (G*body1.mass*body2.mass/rmag)
     return KE + PE
 
+# Function to plot energy error over time
 def plot_experiment(delta_E, time):
     
     plt.figure(2)
@@ -112,6 +113,7 @@ def plot_experiment(delta_E, time):
     plt.grid(True)
     plt.show()
 
+#Plotting figures statically
 def plot_points():
     plt.figure(1)
     for body in bodies:
@@ -126,6 +128,7 @@ def plot_points():
     plt.axis("equal")
 
     plt.show()
+# Update function for Animation
 def update(frame):
     
     force_comp()
@@ -147,16 +150,14 @@ def update(frame):
         # y_pos = body.history[:, 1]
         line.set_data(x_pos,y_pos)
         return line
-def label_bodies():
-    for body in bodies:
-        label = body.name
-        return label
+
+# Bodies:   
 Earth = Body("Earth", 5.972e24, [0.0,1.5e11], [29740.31, 0.0])
 Sun = Body("Sun",1.9891e30, [0,0.0], [0.0, 0.0])
 Star1 = Body("Star1", 1.9891e30, [-1e11,0.0], [0.0, 25755.87])
 Star2 = Body("Star2", 1.9891e30, [1e11,0.0], [0.0,-25755.87] )
 Asteroid = Body("Asteroid", 1e20, [2.2e11, 0], [0, 24000])
-
+# Body class:
 bodies = [Earth, Asteroid, Sun]
 
 
@@ -188,7 +189,8 @@ axes.set_xlabel("x")
 axes.set_ylabel("y")
 axes.set_xlim(-1e15,1e15)
 axes.set_ylim(-1e15,1e15)
-line, = axes.plot([],[], label = label_bodies())
+for body in bodies:
+    line, = axes.plot([],[], label = body.name)
 axes.legend()
 ani = FuncAnimation(fig=figure, func=update, frames=1000, interval=20, repeat = True)
 plt.show()

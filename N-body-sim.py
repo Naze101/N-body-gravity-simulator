@@ -131,13 +131,14 @@ def plot_points():
 # Update function for Animation
 def update(frame):
     dt = 1000
-    force_comp()
-    velocity_comp(dt)
-    position_comp(dt)
+    for _ in range(steps_per_frame):
+        force_comp()
+        velocity_comp(dt)
+        position_comp(dt)
 
-    E = total_energy()
-    energy.append(E)
-    time.append(dt)
+        E = total_energy()
+        energy.append(E)
+        time.append(dt*_)
     # Enumerate is holder for the position within bodies. ie: p1 in bodies = [A, B, C]
     for i, body in enumerate(bodies):
         x_pos = [p[0] for p in body.history]
@@ -182,25 +183,29 @@ time = []
 # plot_points()
 # plot_experiment(delta_E, time)
 
+# -- Declaring steps per frame for update() to use
+steps_per_frame = 200
 figure, axes = plt.subplots()
 
 axes.set_title("Movement through space")
 axes.set_xlabel("x")
 axes.set_ylabel("y")
-axes.set_xlim(1e15)
-axes.set_ylim(1e15)
-axes.scatter(0,0, color = "yellow", label = "Bary Center")
-axes.axis("equal")
+axes.set_xlim(-1e12,1e12)
+axes.set_ylim(-1e12,1e12)
+axes.set_aspect("equal", adjustable = "datalim")
 axes.set_autoscale_on(False)
+axes.scatter(0,0, color = "yellow", label = "Bary Center")
+
 
 # creation of a list, "lines" to put multiple plotted lines
 lines = []
 for body in bodies:
-    line, = axes.plot([],[], label = body.name)
+    x,y = body.position
+    line, = axes.plot([x],[y], label = body.name)
     lines.append(line)
 axes.legend()
 
 
-ani = FuncAnimation(fig=figure, func=update, frames=31690, interval=0, repeat = False)
+ani = FuncAnimation(fig=figure, func=update, frames=159, interval=0, repeat = False)
 plt.show()
 plot_points()

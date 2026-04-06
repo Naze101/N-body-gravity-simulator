@@ -128,6 +128,15 @@ def plot_points():
     plt.show()
 def update(frame):
     
+    force_comp()
+    velocity_comp(dt)
+    position_comp(dt)
+
+    E = total_energy()
+    energy.append(E)
+    time.append(dt)
+
+    
     for body in bodies:
         x_pos = [p[0] for p in body.history]
         y_pos = [p[1] for p in body.history]
@@ -156,19 +165,20 @@ steps = int(126760) # @dt = 1000, steps = 31690 = 1 orbit
 
 energy = []
 time = []
-for step in range(steps):
-    force_comp()
-    velocity_comp(dt)
-    position_comp(dt)
+# for step in range(steps):
+#     force_comp()
+#     velocity_comp(dt)
+#     position_comp(dt)
 
-    E = total_energy()
-    energy.append(E)
-    time.append(step*dt)
+#     E = total_energy()
+#     energy.append(E)
+#     time.append(step*dt)
 
-E0 = energy[0]
-delta_E = [E-E0 for E in energy]
-plot_points()
-plot_experiment(delta_E, time)
+# The code below is for testing orbits without animation
+# E0 = energy[0]
+# delta_E = [E-E0 for E in energy]
+# plot_points()
+# plot_experiment(delta_E, time)
 
 figure, axes = plt.subplots()
 

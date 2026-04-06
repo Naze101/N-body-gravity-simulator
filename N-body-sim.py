@@ -61,7 +61,6 @@ def position_comp(dt):
         body.position = body.position + (body.velocity*dt)
         body.force = np.zeros(2)
         body.history.append(body.position.copy())
-        pass
 
 # Force Computation: Compute acceleration of each body and then return
 def force_comp():
@@ -128,9 +127,10 @@ def plot_points():
     plt.axis("equal")
 
     plt.show()
+
 # Update function for Animation
 def update(frame):
-    
+    dt = 1000
     force_comp()
     velocity_comp(dt)
     position_comp(dt)
@@ -138,9 +138,8 @@ def update(frame):
     E = total_energy()
     energy.append(E)
     time.append(dt)
-
-    
-    for body in bodies:
+    # Enumerate is holder for the position within bodies. ie: p1 in bodies = [A, B, C]
+    for i, body in enumerate(bodies):
         x_pos = [p[0] for p in body.history]
         y_pos = [p[1] for p in body.history]
         # --- This is to get x and y values if not using numpy
@@ -148,8 +147,10 @@ def update(frame):
         # #Numpy:
         # x_pos = body.history[:,0]
         # y_pos = body.history[:, 1]
-        line.set_data(x_pos,y_pos)
-        return line
+        lines[i].set_data(x_pos,y_pos)
+    return lines
+
+
 
 # Bodies:   
 Earth = Body("Earth", 5.972e24, [0.0,1.5e11], [29740.31, 0.0])
@@ -183,15 +184,23 @@ time = []
 
 figure, axes = plt.subplots()
 
-axes.plot()
 axes.set_title("Movement through space")
 axes.set_xlabel("x")
 axes.set_ylabel("y")
-axes.set_xlim(-1e15,1e15)
-axes.set_ylim(-1e15,1e15)
+axes.set_xlim(1e15)
+axes.set_ylim(1e15)
+axes.scatter(0,0, color = "yellow", label = "Bary Center")
+axes.axis("equal")
+axes.set_autoscale_on(False)
+
+# creation of a list, "lines" to put multiple plotted lines
+lines = []
 for body in bodies:
     line, = axes.plot([],[], label = body.name)
+    lines.append(line)
 axes.legend()
-ani = FuncAnimation(fig=figure, func=update, frames=1000, interval=20, repeat = True)
-plt.show()
 
+
+ani = FuncAnimation(fig=figure, func=update, frames=31690, interval=0, repeat = False)
+plt.show()
+plot_points()

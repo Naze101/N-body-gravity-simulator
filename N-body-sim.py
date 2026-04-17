@@ -60,6 +60,8 @@ def position_comp(dt):
     for body in bodies:
         body.position = body.position + (body.velocity*dt)
         body.force = np.zeros(2)
+        if len(body.history) > 500:
+            body.history.pop(0)
         body.history.append(body.position.copy())
 
 # Force Computation: Compute acceleration of each body and then return
@@ -113,20 +115,20 @@ def plot_experiment(delta_E, time):
     plt.show()
 
 #Plotting figures statically
-def plot_points():
-    plt.figure(1)
-    for body in bodies:
-        history = np.array(body.history)
-        plt.plot(history[:, 0], history[:,1], label = body.name)
+# def plot_points():
+#     plt.figure(1)
+#     for body in bodies:
+#         history = np.array(body.history)
+#         plt.plot(history[:, 0], history[:,1], label = body.name)
 
-    plt.scatter(0,0, color = "yellow", label = "Bary Center")
-    plt.legend()
-    plt.xlabel("positions: x-axis (meters)")
-    plt.ylabel("positions: y-axis (meters)")
-    plt.title("Orbital Simulation")
-    plt.axis("equal")
+#     plt.scatter(0,0, color = "yellow", label = "Bary Center")
+#     plt.legend()
+#     plt.xlabel("positions: x-axis (meters)")
+#     plt.ylabel("positions: y-axis (meters)")
+#     plt.title("Orbital Simulation")
+#     plt.axis("equal")
 
-    plt.show()
+#     plt.show()
 
 # Update function for Animation
 def update(frame):
@@ -144,23 +146,28 @@ def update(frame):
         x_pos = [p[0] for p in body.history]
         y_pos = [p[1] for p in body.history]
         # --- This is to get x and y values if not using numpy
-        
+        x1_pos = x_pos[199]
+        y1_pos = y_pos[199]
+        print(x1_pos)
+        print(y1_pos)
         # #Numpy:
         # x_pos = body.history[:,0]
         # y_pos = body.history[:, 1]
         lines[i].set_data(x_pos,y_pos)
+        points[i].set_data([x_pos[-1]], [y_pos[-1]])
     return lines
 
 
 
 # Bodies:   
 Earth = Body("Earth", 5.972e24, [0.0,1.5e11], [29740.31, 0.0])
+Earth1 = Body("Earth1", 5.972e29, [0.0,1.8e11], [29740.31, 0.0])
 Sun = Body("Sun",1.9891e30, [0,0.0], [0.0, 0.0])
 Star1 = Body("Star1", 1.9891e30, [-1e11,0.0], [0.0, 25755.87])
 Star2 = Body("Star2", 1.9891e30, [1e11,0.0], [0.0,-25755.87] )
-Asteroid = Body("Asteroid", 1e20, [2.2e11, 0], [0, 24000])
+Asteroid = Body("Asteroid", 1e20, [2.2e11, 0], [0, -24000])
 # Body class:
-bodies = [Earth, Asteroid, Sun]
+bodies = [Earth, Earth1, Sun, Asteroid] 
 
 
 dt = 1000
@@ -186,12 +193,18 @@ time = []
 # -- Declaring steps per frame for update() to use
 steps_per_frame = 200
 figure, axes = plt.subplots()
-
+figure.set_facecolor("black")
 axes.set_title("Movement through space")
 axes.set_xlabel("x")
 axes.set_ylabel("y")
-axes.set_xlim(-1e12,1e12)
-axes.set_ylim(-1e12,1e12)
+axes.set_xlim(-7e11,7e11)
+axes.set_ylim(-7e11,7e11)
+axes.set_facecolor("black")
+for spine in axes.spines.values():
+    spine.set_color("white")
+    spine.set_linewidth(2)
+axes.tick_params(color = "white", labelcolor = "white")
+axes.tick_params(top = True, labeltop = True, right = True, labelright = True)
 axes.set_aspect("equal", adjustable = "datalim")
 axes.set_autoscale_on(False)
 axes.scatter(0,0, color = "yellow", label = "Bary Center")
@@ -199,13 +212,16 @@ axes.scatter(0,0, color = "yellow", label = "Bary Center")
 
 # creation of a list, "lines" to put multiple plotted lines
 lines = []
+points = []
 for body in bodies:
     x,y = body.position
     line, = axes.plot([x],[y], label = body.name)
+    point, = axes.plot([x],[y], 'o', markersize = 2)
+    points.append(point)
     lines.append(line)
 axes.legend()
 
 
-ani = FuncAnimation(fig=figure, func=update, frames=159, interval=0, repeat = False)
+ani = FuncAnimation(fig=figure, func=update, frames=2548, interval=10, repeat = False)
 plt.show()
-plot_points()
+# plot_points()

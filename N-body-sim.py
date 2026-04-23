@@ -23,7 +23,8 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
-
+from matplotlib.widgets import Slider
+from matplotlib.widgets import Button
 # The body class handles the states of each body in our system. Body class only holds state and a method to manipulate movement of objects locally
 class Body:
     #intializing function
@@ -129,10 +130,24 @@ def plot_experiment(delta_E, time):
 #     plt.axis("equal")
 
 #     plt.show()
+#pausing animation function
+
+def pause(event):
+    global but_pause
+    if but_pause:
+        ani.event_source.start()
+    else:
+        ani.event_source.stop()
+    but_pause = not but_pause
+    
 
 # Update function for Animation
 def update(frame):
     dt = 1000
+    steps_per_frame = int(speed_slider.val)
+    if but_pause:
+        return lines + points
+    
     for _ in range(steps_per_frame):
         force_comp()
         velocity_comp(dt)
@@ -160,14 +175,14 @@ def update(frame):
 
 
 # Bodies:   
-Earth = Body("Earth", 5.972e24, [0.0,1.5e11], [29740.31, 0.0])
+Earth = Body("Earth", 5.972e24, [0.0,1.5e8], [29740.31, 0.0])
 Earth1 = Body("Earth1", 5.972e29, [0.0,1.8e11], [29740.31, 0.0])
 Sun = Body("Sun",1.9891e30, [0,0.0], [0.0, 0.0])
 Star1 = Body("Star1", 1.9891e30, [-1e11,0.0], [0.0, 25755.87])
 Star2 = Body("Star2", 1.9891e30, [1e11,0.0], [0.0,-25755.87] )
 Asteroid = Body("Asteroid", 1e20, [2.2e11, 0], [0, -24000])
 # Body class:
-bodies = [Earth, Earth1, Sun, Asteroid] 
+bodies = [Star1, Star2] 
 
 
 dt = 1000
@@ -201,7 +216,7 @@ axes.set_xlim(-7e11,7e11)
 axes.set_ylim(-7e11,7e11)
 axes.set_facecolor("black")
 for spine in axes.spines.values():
-    spine.set_color("white")
+    spine.set_visible(False)
     spine.set_linewidth(2)
 axes.tick_params(color = "white", labelcolor = "white")
 axes.tick_params(top = True, labeltop = True, right = True, labelright = True)
@@ -219,6 +234,15 @@ for body in bodies:
     point, = axes.plot([x],[y], 'o', markersize = 2)
     points.append(point)
     lines.append(line)
+# defining the slider and button widgets
+ax_slider = plt.axes([0.2, 0.02, 0.6, 0.03])
+speed_slider = Slider(ax_slider, "Speed", 1, 1000, valinit = 200)
+
+but_ax_slider = plt.axes([0.1,0.05, 0.1, 0.1 ])
+stop_button = Button(but_ax_slider, "Stop Sim", )
+but_pause = False
+stop_button.on_clicked(pause)
+
 axes.legend()
 
 
